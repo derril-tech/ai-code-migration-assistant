@@ -1,0 +1,26 @@
+{
+    "name": "ai-code-migration-assistant",
+    "version": "1.0.0",
+    "description": "AI-powered code migration assistant for Python 2→3 and JS→TS conversions",
+    "private": true,
+    "workspaces": [
+        "frontend",
+        "backend/api-gateway"
+    ],
+    "scripts": {
+        "dev": "npm run dev --workspace=frontend",
+        "build": "npm run build --workspace=frontend && npm run build --workspace=backend/api-gateway",
+        "test": "npm run test --workspace=frontend && npm run test --workspace=backend/api-gateway",
+        "docker:build": "docker-compose build",
+        "docker:up": "docker-compose up -d",
+        "docker:down": "docker-compose down"
+    },
+    "devDependencies": {
+        "@types/node": "^20.0.0",
+        "typescript": "^5.0.0"
+    },
+    "engines": {
+        "node": ">=18.0.0",
+        "npm": ">=8.0.0"
+    }
+}

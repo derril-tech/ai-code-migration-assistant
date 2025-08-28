@@ -1,0 +1,160 @@
+version: '3.8'
+
+services:
+  # Database
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: migration_assistant
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # Cache & Message Queue
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  nats:
+    image: nats:2.10-alpine
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    command: [ "-js", "-m", "8222" ]
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ../backend/api-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: development
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: password
+      DB_DATABASE: migration_assistant
+      REDIS_URL: redis://redis:6379
+      NATS_SERVERS: nats://nats:4222
+    depends_on:
+      - postgres
+      - redis
+      - nats
+
+  # Workers
+  clone-worker:
+    build:
+      context: ../workers/clone-worker
+      dockerfile: Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379
+      NATS_SERVERS: nats://nats:4222
+    depends_on:
+      - redis
+      - nats
+
+  codemod-worker:
+    build:
+      context: ../workers/codemod-worker
+      dockerfile: Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379
+      NATS_SERVERS: nats://nats:4222
+      S3_ENDPOINT: http://minio:9000
+      AWS_ACCESS_KEY_ID: minio
+      AWS_SECRET_ACCESS_KEY: minio123
+      S3_BUCKET: migration-assistant-snapshots
+    depends_on:
+      - redis
+      - nats
+      - postgres
+
+  agent-worker:
+    build:
+      context: ../workers/agent-worker
+      dockerfile: Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379
+      NATS_SERVERS: nats://nats:4222
+      S3_ENDPOINT: http://minio:9000
+      AWS_ACCESS_KEY_ID: minio
+      AWS_SECRET_ACCESS_KEY: minio123
+      S3_BUCKET: migration-assistant-snapshots
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_MODEL: gpt-4-turbo-preview
+    depends_on:
+      - redis
+      - nats
+      - postgres
+
+  scan-worker:
+    build:
+      context: ../workers/scan-worker
+      dockerfile: Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379
+      NATS_SERVERS: nats://nats:4222
+    depends_on:
+      - redis
+      - nats
+
+  graph-worker:
+    build:
+      context: ../workers/graph-worker
+      dockerfile: Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379
+      NATS_SERVERS: nats://nats:4222
+      S3_ENDPOINT: http://minio:9000
+      AWS_ACCESS_KEY_ID: minio
+      AWS_SECRET_ACCESS_KEY: minio123
+      S3_BUCKET: migration-assistant-snapshots
+    depends_on:
+      - redis
+      - nats
+      - postgres
+
+  build-worker:
+    build:
+      context: ../workers/build-worker
+      dockerfile: Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379
+      NATS_SERVERS: nats://nats:4222
+      S3_ENDPOINT: http://minio:9000
+      AWS_ACCESS_KEY_ID: minio
+      AWS_SECRET_ACCESS_KEY: minio123
+      S3_BUCKET: migration-assistant-snapshots
+    depends_on:
+      - redis
+      - nats
+      - postgres
+
+  types-worker:
+    build:
+      context: ../workers/types-worker
+      dockerfile: Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379
+      NATS_SERVERS: nats://nats:4222
+      S3_ENDPOINT: http://minio:9000
+      AWS_ACCESS_KEY_ID: minio
+      AWS_SECRET_ACCESS_KEY: minio123
+      S3_BUCKET: migration-assistant-snapshots
+    depends_on:
+      - redis
+      - nats
+      - postgres
+
+volumes:
+  postgres_data:
+  redis_data:
