@@ -563,24 +563,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-## 🆘 **Support**
-
-### **Getting Help**
-- **📖 Documentation**: [docs/](docs/)
-- **💬 Discussions**: [GitHub Discussions](https://github.com/your-org/ai-code-migration-assistant/discussions)
-- **🐛 Issues**: [GitHub Issues](https://github.com/your-org/ai-code-migration-assistant/issues)
-- **📧 Email**: support@ai-migration-assistant.com
-
-### **Community**
-- **🌐 Website**: [ai-migration-assistant.com](https://ai-migration-assistant.com)
-- **🐦 Twitter**: [@AIMigration](https://twitter.com/AIMigration)
-- **💼 LinkedIn**: [AI Migration Assistant](https://linkedin.com/company/ai-migration-assistant)
-
----
 
 ## 🙏 **Acknowledgments**
 
-Built with ❤️ by the AI Code Migration Assistant team.
+Built with ❤️ by Derril ilemon.
 
 **Powered by:**
 - **OpenAI GPT-4** for intelligent code analysis
